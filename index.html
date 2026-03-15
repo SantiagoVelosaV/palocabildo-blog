@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discover Palocabildo — A Travel Blog</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@300;400;600;700&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C8963E;
+    --gold-light: #E8C87A;
+    --dark: #1A1613;
+    --cream: #FAF5EE;
+    --cream-dark: #EFE5D5;
+    --olive: #5B6B4A;
+    --olive-light: #8FA676;
+    --terracotta: #C4664A;
+    --brown: #6B5344;
+    --text: #3A3330;
+    --text-light: #7A7068;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 3rem;
+    background: rgba(26,22,19,0.85);
+    backdrop-filter: blur(12px);
+    transition: padding 0.3s;
+  }
+  nav.scrolled { padding: 0.6rem 3rem; }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--gold-light); letter-spacing: 1px;
+  }
+  .nav-logo span { color: #fff; font-weight: 400; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.7); text-decoration: none;
+    font-size: 0.85rem; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; transition: color 0.3s; position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 2px; background: var(--gold); transition: width 0.3s;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-links a:hover::after { width: 100%; }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: 0.3s; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; background: #344D2B; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 80%, rgba(200,150,62,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(91,107,74,0.2) 0%, transparent 50%);
+    z-index: 1;
+  }
+  .hero-bg-scene { position: absolute; inset: 0; z-index: 0; }
+  .hero-bg-scene svg { width: 100%; height: 100%; }
+
+  .hero-content { position: relative; z-index: 2; padding: 2rem; max-width: 750px; }
+  .hero-tag {
+    font-family: 'Caveat', cursive; font-size: 1.3rem;
+    color: var(--gold-light); margin-bottom: 0.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 900; color: #fff;
+    line-height: 1.05; margin-bottom: 1rem;
+    opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+    text-shadow: 0 4px 30px rgba(0,0,0,0.3);
+  }
+  .hero-title em {
+    font-style: italic; color: var(--gold-light);
+    display: block; font-size: 0.55em; font-weight: 400; margin-top: 0.3rem;
+  }
+  .hero-subtitle {
+    font-size: 1.1rem; color: rgba(255,255,255,0.85);
+    line-height: 1.8; font-weight: 300; max-width: 550px; margin: 0 auto 2rem;
+    opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  .hero-btn {
+    display: inline-block; padding: 0.9rem 2.5rem;
+    background: var(--gold); color: var(--dark);
+    text-decoration: none; font-weight: 700; font-size: 0.85rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    border-radius: 50px; transition: all 0.3s;
+    opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .hero-btn:hover {
+    background: var(--gold-light); transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(200,150,62,0.3);
+  }
+  .hero-scroll {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    color: rgba(255,255,255,0.5); font-size: 0.7rem; letter-spacing: 3px;
+    text-transform: uppercase; text-align: center; z-index: 3;
+    animation: bounce 2s infinite;
+  }
+  .hero-scroll::after {
+    content: ''; display: block; width: 1px; height: 40px;
+    background: rgba(255,255,255,0.3); margin: 0.5rem auto 0;
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── GALLERY ── */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 2.5rem 0 0;
+  }
+  .gallery-item {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    cursor: pointer;
+    transition: transform 0.4s, box-shadow 0.4s;
+  }
+  .gallery-item:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+  }
+  .gallery-item img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .gallery-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 2.5rem 1rem 1rem;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem; font-weight: 700;
+  }
+  .gallery-caption small {
+    display: block; font-family: 'Source Sans 3', sans-serif;
+    font-weight: 300; font-size: 0.75rem; opacity: 0.8; margin-top: 2px;
+  }
+  .gallery-item.span-2 { grid-column: span 2; }
+  .gallery-dark .gallery-item { border: 1px solid rgba(255,255,255,0.08); }
+
+  /* ── SECTIONS ── */
+  section { padding: 6rem 2rem; }
+  .section-inner { max-width: 960px; margin: 0 auto; }
+  .section-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; font-weight: 900;
+    color: var(--gold); opacity: 0.15;
+    line-height: 1; margin-bottom: -1.5rem; position: relative; z-index: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 700; color: var(--dark);
+    margin-bottom: 0.5rem; position: relative; z-index: 1;
+  }
+  .section-accent { width: 50px; height: 3px; background: var(--gold); margin-bottom: 2rem; border-radius: 2px; }
+  .section-text { font-size: 1.1rem; line-height: 2; color: var(--text); font-weight: 300; }
+  .section-text strong { font-weight: 600; color: var(--dark); }
+
+  .vocab-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2rem; }
+  .vocab-tag {
+    padding: 0.35rem 1rem; background: transparent;
+    border: 1.5px solid var(--gold); border-radius: 50px;
+    font-size: 0.78rem; font-weight: 600; color: var(--gold);
+    letter-spacing: 1px; text-transform: uppercase; transition: all 0.3s;
+  }
+  .vocab-tag:hover { background: var(--gold); color: #fff; }
+
+  .section-alt {
+    background: linear-gradient(135deg, var(--dark) 0%, #2A2320 100%);
+    color: rgba(255,255,255,0.85);
+  }
+  .section-alt .section-title { color: var(--cream); }
+  .section-alt .section-text { color: rgba(255,255,255,0.75); }
+  .section-alt .section-text strong { color: var(--gold-light); }
+  .section-alt .section-number { color: var(--gold-light); opacity: 0.1; }
+
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem; margin-top: 2.5rem;
+  }
+  .card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 1.8rem 1.5rem;
+    text-align: center; transition: all 0.3s;
+  }
+  .card:hover { transform: translateY(-4px); background: rgba(255,255,255,0.1); border-color: var(--gold); }
+  .card-icon { font-size: 2.2rem; margin-bottom: 0.8rem; display: block; }
+  .card-label { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--cream); }
+  .card-desc { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-top: 0.4rem; line-height: 1.5; }
+
+  .cards-light .card {
+    background: #fff; border: 1px solid var(--cream-dark);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+  }
+  .cards-light .card:hover { background: #fff; border-color: var(--gold); box-shadow: 0 8px 30px rgba(200,150,62,0.1); }
+  .cards-light .card-label { color: var(--dark); }
+  .cards-light .card-desc { color: var(--text-light); }
+
+  .pull-quote {
+    margin: 3rem 0; padding: 2rem 2.5rem;
+    border-left: 4px solid var(--gold);
+    background: rgba(200,150,62,0.06);
+    border-radius: 0 12px 12px 0;
+  }
+  .pull-quote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-style: italic; line-height: 1.7; color: var(--brown);
+  }
+
+  .tip-item {
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    margin-bottom: 1.5rem; padding: 1.2rem 1.5rem;
+    background: rgba(255,255,255,0.04); border-radius: 12px;
+    border-left: 3px solid var(--gold); transition: background 0.3s;
+  }
+  .tip-item:hover { background: rgba(255,255,255,0.08); }
+  .tip-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+  .tip-text { font-size: 1rem; line-height: 1.7; color: rgba(255,255,255,0.75); }
+  .tip-text strong { color: var(--gold-light); }
+
+  .town-strip {
+    padding: 4rem 2rem; background: var(--cream-dark);
+  }
+  .town-strip .section-inner { text-align: center; }
+  .town-strip h3 {
+    font-family: 'Caveat', cursive; font-size: 1.5rem;
+    color: var(--gold); margin-bottom: 0.3rem;
+  }
+  .town-strip p { font-size: 0.95rem; color: var(--text-light); margin-bottom: 2rem; }
+
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.4);
+    text-align: center; padding: 3rem 2rem; font-size: 0.85rem;
+  }
+  footer .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700; color: var(--gold-light); margin-bottom: 0.5rem;
+  }
+
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 0.8rem 1.5rem; }
+    .nav-links {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      flex-direction: column; gap: 0;
+      background: rgba(26,22,19,0.95); padding: 1rem 0;
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 0.8rem 1.5rem; display: block; }
+    .nav-links a::after { display: none; }
+    .hamburger { display: flex; }
+    section { padding: 4rem 1.5rem; }
+    .section-number { font-size: 3.5rem; }
+    .pull-quote { padding: 1.5rem; }
+    .gallery { grid-template-columns: 1fr; }
+    .gallery-item.span-2 { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Palocabildo <span>— Travel Blog</span></div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#things">Things to Do</a></li>
+    <li><a href="#food">What to Eat</a></li>
+    <li><a href="#tips">Travel Tips</a></li>
+  </ul>
+</nav>
+
+<!-- ============================================================
+     HERO — Imagen de fondo del pueblo
+     Cambia "img/hero-palocabildo.jpg" por la ruta de tu imagen
+     ============================================================ -->
+<section class="hero" id="home">
+  <div class="hero-bg-scene">
+    <svg viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1B3A2A"/><stop offset="40%" stop-color="#2D5A3F"/><stop offset="100%" stop-color="#4A7A5A"/>
+        </linearGradient>
+        <radialGradient id="sunGlow" cx="80%" cy="20%" r="30%">
+          <stop offset="0%" stop-color="#E8C87A" stop-opacity="0.4"/><stop offset="100%" stop-color="#E8C87A" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1E4030"/><stop offset="100%" stop-color="#173225"/>
+        </linearGradient>
+        <linearGradient id="mtn2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#254D38"/><stop offset="100%" stop-color="#1E3F2D"/>
+        </linearGradient>
+        <linearGradient id="hills" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3A6B4A"/><stop offset="100%" stop-color="#2D5A3F"/>
+        </linearGradient>
+      </defs>
+      <rect width="1400" height="800" fill="url(#sky)"/>
+      <rect width="1400" height="800" fill="url(#sunGlow)"/>
+      <circle cx="1050" cy="170" r="60" fill="#E8C87A" opacity="0.3"/>
+      <circle cx="1050" cy="170" r="35" fill="#E8C87A" opacity="0.15"/>
+      <ellipse cx="300" cy="150" rx="120" ry="25" fill="rgba(255,255,255,0.06)"/>
+      <ellipse cx="800" cy="120" rx="90" ry="18" fill="rgba(255,255,255,0.04)"/>
+      <path d="M0 500 L150 320 L300 420 L500 250 L650 380 L800 280 L950 350 L1100 220 L1250 340 L1400 300 L1400 800 L0 800Z" fill="url(#mtn1)" opacity="0.7"/>
+      <path d="M0 550 L100 400 L250 480 L400 350 L550 450 L700 330 L850 420 L1000 360 L1150 430 L1300 370 L1400 410 L1400 800 L0 800Z" fill="url(#mtn2)" opacity="0.8"/>
+      <path d="M0 600 L200 520 L350 560 L500 500 L650 540 L800 490 L950 530 L1100 510 L1250 550 L1400 520 L1400 800 L0 800Z" fill="url(#hills)"/>
+      <rect x="580" y="480" width="20" height="30" fill="#2D5A3F"/>
+      <rect x="610" y="470" width="25" height="40" fill="#2D5A3F"/>
+      <polygon points="610,470 622,455 635,470" fill="#2D5A3F"/>
+      <rect x="645" y="485" width="18" height="25" fill="#2D5A3F"/>
+      <rect x="672" y="475" width="22" height="35" fill="#2D5A3F"/>
+      <rect x="700" y="460" width="16" height="50" fill="#2D5A3F"/>
+      <polygon points="700,460 708,440 716,460" fill="#2D5A3F"/>
+      <line x1="708" y1="440" x2="708" y2="432" stroke="#E8C87A" stroke-width="1.5" opacity="0.5"/>
+      <rect x="725" y="488" width="20" height="22" fill="#2D5A3F"/>
+      <circle cx="200" cy="565" r="25" fill="#2A5539"/>
+      <circle cx="180" cy="570" r="20" fill="#264E34"/>
+      <circle cx="350" cy="550" r="22" fill="#2A5539"/>
+      <circle cx="900" cy="525" r="28" fill="#264E34"/>
+      <circle cx="925" cy="530" r="22" fill="#2A5539"/>
+      <circle cx="1150" cy="545" r="25" fill="#264E34"/>
+      <path d="M0 680 Q350 640 700 660 Q1050 680 1400 650 L1400 800 L0 800Z" fill="#1A3328"/>
+      <circle cx="600" cy="490" r="2" fill="#E8C87A" opacity="0.6"/>
+      <circle cx="640" cy="495" r="1.5" fill="#E8C87A" opacity="0.5"/>
+      <circle cx="680" cy="485" r="2" fill="#E8C87A" opacity="0.7"/>
+      <circle cx="720" cy="492" r="1.5" fill="#E8C87A" opacity="0.5"/>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <p class="hero-tag">✦ A hidden gem in Tolima, Colombia</p>
+    <h1 class="hero-title">Palocabildo<em>Where peace meets adventure</em></h1>
+    <p class="hero-subtitle">
+      Welcome to my travel blog! If you want a <strong>peaceful</strong> vacation away from the big cities, you <strong>must</strong> visit Palocabildo. I used to think it was just a quiet traditional <strong>town</strong>, but it is actually an amazing place full of surprises.
+    </p>
+    <a href="#things" class="hero-btn">Start Exploring</a>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- ============================================================
+     GALERÍA DEL PUEBLO
+     Cambia las rutas "img/..." por las de tus imágenes
+     ============================================================ -->
+<div class="town-strip">
+  <div class="section-inner reveal">
+    <h3>Discover the Town</h3>
+    <p>I would like to show you the best spots so you can plan your next adventure here.</p>
+    <div class="gallery">
+      <div class="gallery-item span-2">
+        <img src="img/pueblo-panoramica.jpg" alt="Vista panorámica del pueblo">
+        <div class="gallery-caption">Panoramic View of Palocabildo<small>A peaceful town nestled in the green hills of Tolima</small></div>
+      </div>
+      <div class="gallery-item">
+        <img src="img/pueblo-plaza.jpg" alt="Plaza principal de Palocabildo">
+        <div class="gallery-caption">The Town Plaza<small>Heart of Palocabildo's community</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- THINGS TO DO -->
+<section class="section-alt" id="things">
+  <div class="section-inner reveal">
+    <div class="section-number">01</div>
+    <h2 class="section-title">Things to Do</h2>
+    <div class="section-accent"></div>
+    <div class="vocab-row">
+      <span class="vocab-tag">Brewery</span>
+      <span class="vocab-tag">Swimming Pool</span>
+      <span class="vocab-tag">Factory</span>
+      <span class="vocab-tag">Relax</span>
+    </div>
+    <p class="section-text">
+      There are many fun things to do here. If you like swimming, you <strong>have to</strong> visit the local pools to <strong>relax</strong> under the sun. Also, if you explore the town, you will find a unique local business. You <strong>must</strong> visit the <strong>factory</strong> where they make craft beer out of honey! It is an incredible experience that you will never forget.
+    </p>
+
+    <!-- ============================================================
+         GALERÍA: Piscina y Fábrica de cerveza
+         Cambia las rutas "img/..." por las de tus imágenes
+         ============================================================ -->
+    <div class="gallery gallery-dark">
+      <div class="gallery-item span-2">
+        <img src="img/piscina.jpeg" alt="Piscina local de Palocabildo">
+        <div class="gallery-caption">Local Swimming Pools<small>Relax under the sun in crystal-clear waters</small></div>
+      </div>
+      <div class="gallery-item">
+        <img src="img/fabrica-cerveza-miel.jpeg" alt="Fábrica de cerveza de miel">
+        <div class="gallery-caption">Honey Beer Factory<small>Craft beer made with local honey!</small></div>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card"><span class="card-icon">🏊</span><div class="card-label">Natural Pools</div><div class="card-desc">Refresh yourself in crystal-clear local pools</div></div>
+      <div class="card"><span class="card-icon">🍯</span><div class="card-label">Honey Brewery</div><div class="card-desc">Discover the unique craft honey beer factory</div></div>
+      <div class="card"><span class="card-icon">🌿</span><div class="card-label">Nature Walks</div><div class="card-desc">Explore the lush green landscape of Tolima</div></div>
+      <div class="card"><span class="card-icon">☀️</span><div class="card-label">Relax &amp; Unwind</div><div class="card-desc">Enjoy the warm weather and peaceful vibes</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT TO EAT -->
+<section id="food">
+  <div class="section-inner reveal">
+    <div class="section-number">02</div>
+    <h2 class="section-title">What to Eat</h2>
+    <div class="section-accent"></div>
+    <div class="vocab-row">
+      <span class="vocab-tag">Delicious</span>
+      <span class="vocab-tag">Traditional</span>
+      <span class="vocab-tag">Cheap</span>
+      <span class="vocab-tag">Honey Beer</span>
+    </div>
+    <p class="section-text">
+      If you travel to Palocabildo, you will taste <strong>delicious</strong> local food. You <strong>must</strong> try the <strong>traditional</strong> Colombian meals prepared by the friendly locals. The best part is that you don't have to spend a lot of money because the food is very <strong>cheap</strong>, fresh, and tasty. And of course, if you are thirsty, you <strong>have to</strong> drink the famous <strong>honey beer</strong>!
+    </p>
+
+    <!-- ============================================================
+         GALERÍA: Comida y cerveza de miel
+         Cambia las rutas "img/..." por las de tus imágenes
+         ============================================================ -->
+    <div class="gallery">
+      <div class="gallery-item">
+        <img src="img/comida-tradicional.jpg" alt="Comida tradicional colombiana">
+        <div class="gallery-caption">Traditional Colombian Meal<small>Rice, beans, meat, plantain &amp; arepa</small></div>
+      </div>
+      <div class="gallery-item">
+        <img src="img/cerveza-miel.jpeg" alt="Cerveza artesanal de miel">
+        <div class="gallery-caption">The Famous Honey Beer<small>A craft brew you won't find anywhere else!</small></div>
+      </div>
+      <div class="gallery-item">
+        <img src="img/frutas-region.jpg" alt="Frutas tropicales frescas">
+        <div class="gallery-caption">Fresh Tropical Fruits<small>Mango, passion fruit, papaya &amp; more</small></div>
+      </div>
+    </div>
+
+    <div class="pull-quote">
+      <p>"The best part is that you don't have to spend a lot of money — the food is fresh, tasty, and incredibly affordable."</p>
+    </div>
+
+    <div class="cards-grid cards-light">
+      <div class="card"><span class="card-icon">🍲</span><div class="card-label">Traditional Meals</div><div class="card-desc">Homemade Colombian food by local families</div></div>
+      <div class="card"><span class="card-icon">🍺</span><div class="card-label">Honey Beer</div><div class="card-desc">The unique local craft brew you must try</div></div>
+      <div class="card"><span class="card-icon">🍈</span><div class="card-label">Fresh Fruits</div><div class="card-desc">Tropical flavors straight from the farms</div></div>
+      <div class="card"><span class="card-icon">💰</span><div class="card-label">Budget-Friendly</div><div class="card-desc">Great food without breaking the bank</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRAVEL TIPS -->
+<section class="section-alt" id="tips">
+  <div class="section-inner reveal">
+    <div class="section-number">03</div>
+    <h2 class="section-title">Travel Tips &amp; Rules</h2>
+    <div class="section-accent"></div>
+    <div class="vocab-row">
+      <span class="vocab-tag">Motorcycle</span>
+      <span class="vocab-tag">Rural Roads</span>
+      <span class="vocab-tag">Garbage</span>
+      <span class="vocab-tag">Environment</span>
+    </div>
+    <p class="section-text" style="margin-bottom: 2rem;">Here are some important things to keep in mind when visiting Palocabildo:</p>
+
+    <!-- ============================================================
+         GALERÍA: Carreteras y naturaleza
+         Cambia las rutas "img/..." por las de tus imágenes
+         ============================================================ -->
+    <div class="gallery gallery-dark" style="margin-bottom: 2.5rem;">
+      <div class="gallery-item span-2">
+        <img src="img/carrertera-ruta.jpg" alt="Carretera rural de Palocabildo">
+        <div class="gallery-caption">Rural Roads of Palocabildo<small>Beautiful winding roads through the countryside</small></div>
+      </div>
+      <div class="gallery-item">
+        <img src="img/rio.avif" alt="Río y naturaleza en Palocabildo">
+        <div class="gallery-caption">Rivers &amp; Nature<small>Respect the beautiful environment</small></div>
+      </div>
+    </div>
+
+    <div class="tip-item"><span class="tip-icon">🏍️</span><p class="tip-text">If you ride a <strong>motorcycle</strong> to get here, you <strong>have to</strong> drive carefully on the <strong>rural roads</strong>. They can be narrow and winding!</p></div>
+    <div class="tip-item"><span class="tip-icon">🚯</span><p class="tip-text">As a good tourist, you <strong>must not</strong> throw <strong>garbage</strong> in the streets or in nature. Keep this beautiful town clean.</p></div>
+    <div class="tip-item"><span class="tip-icon">🌳</span><p class="tip-text">If you visit the rivers or farms, you <strong>have to</strong> respect the <strong>environment</strong>. Nature is Palocabildo's greatest treasure.</p></div>
+    <div class="tip-item"><span class="tip-icon">👕</span><p class="tip-text">You <strong>don't have to</strong> bring heavy winter clothes because the <strong>weather</strong> is usually warm and nice. Pack light!</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Palocabildo</div>
+  <p>A travel blog about Colombia's hidden treasures</p>
+  <p style="margin-top: 1rem; font-size: 0.75rem;">Made with ♥ — Discover Palocabildo, Tolima</p>
+</footer>
+
+<script>
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60));
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
